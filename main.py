@@ -1,7 +1,4 @@
-from fastapi import requests
-from anyio import from_thread
-from fastapi import FastAPI, Request
-from fastapi import Depends
+from fastapi import FastAPI, Request, Depends
 import time
 import uuid
 from utils.logging_config import app_logger
@@ -42,10 +39,6 @@ async def log_requests(request: Request, call_next):
     )
 
     return response
-
-def add_request_id_header(request_id: str):
-    app_logger.info(f"Request ID from dependency: {request_id}")
-    return request_id
 
 @app.get("/debug-request-id")
 def debug_request_id(request_id: str = Depends(get_request_id)):
