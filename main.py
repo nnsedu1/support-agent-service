@@ -2,10 +2,14 @@ from fastapi import FastAPI, Request, Depends
 import time
 import uuid
 from utils.logging_config import app_logger
+# pyrefly: ignore [missing-import]
+from exceptions.handlers import register_exception_handlers
+from exceptions.errors import NotFoundError, ValidationError, ServiceUnavailableError
 
 from routers import root, status
 
 app = FastAPI(title="Support Agent Service")
+register_exception_handlers(app)
 
 request_count = 0
 
@@ -55,3 +59,23 @@ def health():
         "version": "0.1.0",
         "request_count": request_count,
     }
+
+# Demo routes — test each error type
+@app.get("/demo/not-found/{item_id}")
+def demo_not_found(item_id: int):
+    raise NotFoundError(resource="Item", identifier=item_id)
+
+
+@app.get("/demo/validation-error")
+def demo_validation_error():
+    raise ValidationError("Field 'priority' must be between 1 and 5.")
+
+
+@app.get("/demo/service-unavailable")
+def demo_service_unavailable():
+    raise ServiceUnavailableError("ticket-store")
+
+
+@app.get("/demo/unhandled")
+def demo_unhandled():
+    raise RuntimeError("Something broke internally.")
